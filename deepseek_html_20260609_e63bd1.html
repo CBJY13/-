@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>유희왕 패 시뮬레이터</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #ffd700;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .card {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(255,255,255,0.2);
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+
+        .card-title {
+            color: #ffd700;
+            font-size: 1.5em;
+            margin-bottom: 20px;
+            border-bottom: 2px solid #ffd700;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .input-field {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-field label {
+            color: #ccc;
+            margin-bottom: 5px;
+            font-size: 0.9em;
+        }
+
+        .input-field input {
+            padding: 10px;
+            border-radius: 10px;
+            border: none;
+            background: rgba(0,0,0,0.5);
+            color: white;
+            font-size: 1em;
+            border: 1px solid #ffd700;
+        }
+
+        .input-field input:focus {
+            outline: none;
+            border-color: #ff6b6b;
+        }
+
+        button {
+            background: linear-gradient(135deg, #ffd700, #ff8c00);
+            color: #1a1a2e;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 30px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-top: 10px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(255,215,0,0.4);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .simulate-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            color: white;
+        }
+
+        .result-area {
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+
+        .hand-result {
+            background: rgba(255,255,255,0.05);
+            padding: 10px;
+            margin: 8px 0;
+            border-radius: 10px;
+            font-family: monospace;
+            font-size: 0.9em;
+            border-left: 3px solid #ffd700;
+        }
+
+        .perfect { color: #ffd700; }
+        .good { color: #00ff88; }
+        .normal { color: #87ceeb; }
+        .bad { color: #ff6b6b; }
+
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .stat-card {
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-card h3 {
+            color: #ccc;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .stat-card .number {
+            font-size: 2em;
+            font-weight: bold;
+        }
+
+        .stat-card.perfect .number { color: #ffd700; }
+        .stat-card.good .number { color: #00ff88; }
+        .stat-card.normal .number { color: #87ceeb; }
+        .stat-card.bad .number { color: #ff6b6b; }
+
+        .progress-bar {
+            width: 100%;
+            height: 30px;
+            background: rgba(0,0,0,0.5);
+            border-radius: 15px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .deck-info {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .deck-badge {
+            background: rgba(0,0,0,0.5);
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9em;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 20px;
+            color: #ffd700;
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.3);
+            border-radius: 10px;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #ffd700;
+            border-radius: 10px;
+        }
+
+        @media (max-width: 768px) {
+            .input-group {
+                grid-template-columns: 1fr;
+            }
+            .stats {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🎴 유희왕 패 시뮬레이터 🎴</h1>
+
+        <!-- 덱 설정 카드 -->
+        <div class="card">
+            <div class="card-title">⚙️ 덱 설정</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>덱 이름</label>
+                    <input type="text" id="deckName" value="내 커스텀 덱">
+                </div>
+                <div class="input-field">
+                    <label>덱 크기 (Dnum)</label>
+                    <input type="number" id="dnum" value="40" min="1">
+                </div>
+                <div class="input-field">
+                    <label>패 수 (Hnum)</label>
+                    <input type="number" id="hnum" value="5" min="1">
+                </div>
+                <div class="input-field">
+                    <label>패트랩 (HTrap)</label>
+                    <input type="number" id="htrap" value="8" min="0">
+                </div>
+                <div class="input-field">
+                    <label>메인기믹 (MEng)</label>
+                    <input type="number" id="meng" value="12" min="0">
+                </div>
+                <div class="input-field">
+                    <label>돌파카드 (JD)</label>
+                    <input type="number" id="jd" value="15" min="0">
+                </div>
+                <div class="input-field">
+                    <label>호감패 (Bad)</label>
+                    <input type="number" id="bad" value="5" min="0">
+                </div>
+            </div>
+            <div class="deck-info" id="deckInfo"></div>
+        </div>
+
+        <!-- 시뮬레이션 카드 -->
+        <div class="card">
+            <div class="card-title">🎮 시뮬레이션</div>
+            <div class="input-group">
+                <div class="input-field">
+                    <label>시뮬레이션 횟수</label>
+                    <input type="number" id="trials" value="10000" min="1" max="100000">
+                </div>
+            </div>
+            <button id="simulateBtn" class="simulate-btn">▶ 시뮬레이션 시작</button>
+            <button id="testHandBtn">🃏 단일 패 테스트</button>
+            <button id="resetBtn">🔄 초기화</button>
+
+            <!-- 결과 통계 -->
+            <div class="stats" id="stats" style="display: none;">
+                <div class="stat-card perfect">
+                    <h3>★☆★ 완벽한 균형</h3>
+                    <div class="number" id="perfectCount">0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="perfectBar" style="width: 0%; background: #ffd700;"></div>
+                    </div>
+                </div>
+                <div class="stat-card good">
+                    <h3>★ 좋은 패</h3>
+                    <div class="number" id="goodCount">0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="goodBar" style="width: 0%; background: #00ff88;"></div>
+                    </div>
+                </div>
+                <div class="stat-card normal">
+                    <h3>☆ 평범한 패</h3>
+                    <div class="number" id="normalCount">0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="normalBar" style="width: 0%; background: #87ceeb;"></div>
+                    </div>
+                </div>
+                <div class="stat-card bad">
+                    <h3>💀 나쁜 패</h3>
+                    <div class="number" id="badCount">0</div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="badBar" style="width: 0%; background: #ff6b6b;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 결과 표시 영역 -->
+        <div class="card">
+            <div class="card-title">📊 결과</div>
+            <div class="result-area" id="resultArea">
+                <div style="text-align: center; color: #888;">시뮬레이션을 실행하세요</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Random_hand 클래스를 JavaScript로 구현
+        class RandomHand {
+            constructor(deckName, Dnum, Hnum, HTrap, MEng, JD, badCards) {
+                this.deckName = deckName;
+                this.Dnum = Dnum;
+                this.Hnum = Hnum;
+                this.HTrap = HTrap;
+                this.MEng = MEng;
+                this.JD = JD;
+                this.badCards = badCards;
+            }
+
+            getNearHalfScore(count, total) {
+                let half = Math.floor(total / 2);
+                let diff = Math.abs(count - half);
+                
+                if (count === 0 || count === total) return 0;
+                if (diff === 0) return 50;
+                if (diff === 1) return 40;
+                if (diff === 2) return 20;
+                return 0;
+            }
+
+            drawAllCards() {
+                let trapDrawn = 0;
+                let magicDrawn = 0;
+                let monsterDrawn = 0;
+                let badDrawn = 0;
+                
+                let totalTrap = this.HTrap;
+                let totalMagic = this.MEng;
+                let totalMonster = this.JD;
+                let totalBad = this.badCards;
+                let totalOther = this.Dnum - (this.HTrap + this.MEng + this.JD + this.badCards);
+                
+                for (let i = 0; i < this.Hnum; i++) {
+                    let remaining = totalTrap + totalMagic + totalMonster + totalBad + totalOther;
+                    if (remaining === 0) break;
+                    
+                    let rand = Math.random();
+                    
+                    let trapProb = totalTrap / remaining;
+                    let magicProb = totalMagic / remaining;
+                    let monsterProb = totalMonster / remaining;
+                    let badProb = totalBad / remaining;
+                    
+                    if (rand < trapProb && totalTrap > 0) {
+                        trapDrawn++;
+                        totalTrap--;
+                    } else if (rand < trapProb + magicProb && totalMagic > 0) {
+                        magicDrawn++;
+                        totalMagic--;
+                    } else if (rand < trapProb + magicProb + monsterProb && totalMonster > 0) {
+                        monsterDrawn++;
+                        totalMonster--;
+                    } else if (rand < trapProb + magicProb + monsterProb + badProb && totalBad > 0) {
+                        badDrawn++;
+                        totalBad--;
+                    } else {
+                        totalOther--;
+                    }
+                }
+                
+                return { trapDrawn, magicDrawn, monsterDrawn, badDrawn };
+            }
+
+            evaluateHand() {
+                let { trapDrawn, magicDrawn, monsterDrawn, badDrawn } = this.drawAllCards();
+                
+                let trapScore = this.getNearHalfScore(trapDrawn, this.Hnum);
+                let magicScore = this.getNearHalfScore(magicDrawn, this.Hnum);
+                let totalScore = trapScore + magicScore;
+                
+                let badPenalty = badDrawn * 20;
+                totalScore -= badPenalty;
+                
+                let reason = `[패트랩 ${trapDrawn}/${this.Hnum}장, 메인기믹 ${magicDrawn}/${this.Hnum}장, 돌파카드 ${monsterDrawn}/${this.Hnum}장`;
+                
+                if (this.badCards > 0) {
+                    reason += `, 호감패 ${badDrawn}/${this.Hnum}장`;
+                }
+                reason += "] ";
+                
+                let total = trapDrawn + magicDrawn + monsterDrawn + badDrawn;
+                if (total !== this.Hnum) {
+                    reason += `(기타 ${this.Hnum - total}장) `;
+                }
+                
+                if (trapDrawn > Math.floor(this.Hnum/2) + 1) {
+                    reason += "(패트랩 과다!) ";
+                }
+                if (magicDrawn > Math.floor(this.Hnum/2) + 1) {
+                    reason += "(메인기믹 과다!) ";
+                }
+                if (badDrawn > 0) {
+                    reason += `(호감패 ${badDrawn}장! -${badPenalty}점) `;
+                }
+                
+                let result = { reason, totalScore, type: '' };
+                
+                if (totalScore >= 80) {
+                    result.type = 'perfect';
+                    result.fullText = `★☆★ [완벽한 균형] ${reason} (점수:${totalScore}) ★☆★`;
+                } else if (totalScore >= 60) {
+                    result.type = 'good';
+                    result.fullText = `★ [좋은 패] ${reason} (점수:${totalScore})`;
+                } else if (totalScore >= 30) {
+                    result.type = 'normal';
+                    result.fullText = `☆ [평범한 패] ${reason} (점수:${totalScore})`;
+                } else {
+                    result.type = 'bad';
+                    result.fullText = `💀 [나쁜 패] ${reason} (점수:${totalScore})`;
+                }
+                
+                return result;
+            }
+
+            printDeckInfo() {
+                return {
+                    deckName: this.deckName,
+                    Dnum: this.Dnum,
+                    Hnum: this.Hnum,
+                    HTrap: this.HTrap,
+                    MEng: this.MEng,
+                    JD: this.JD,
+                    badCards: this.badCards
+                };
+            }
+
+            simulate(trials, onProgress) {
+                let perfect = 0;
+                let good = 0;
+                let normal = 0;
+                let bad = 0;
+                let results = [];
+                
+                for (let i = 0; i < trials; i++) {
+                    let result = this.evaluateHand();
+                    results.push(result);
+                    
+                    switch(result.type) {
+                        case 'perfect': perfect++; break;
+                        case 'good': good++; break;
+                        case 'normal': normal++; break;
+                        case 'bad': bad++; break;
+                    }
+                    
+                    if (onProgress && i % 100 === 0) {
+                        onProgress(i, trials);
+                    }
+                }
+                
+                return { perfect, good, normal, bad, results };
+            }
+        }
+
+        // DOM 요소
+        const deckNameInput = document.getElementById('deckName');
+        const dnumInput = document.getElementById('dnum');
+        const hnumInput = document.getElementById('hnum');
+        const htrapInput = document.getElementById('htrap');
+        const mengInput = document.getElementById('meng');
+        const jdInput = document.getElementById('jd');
+        const badInput = document.getElementById('bad');
+        const trialsInput = document.getElementById('trials');
+        const simulateBtn = document.getElementById('simulateBtn');
+        const testHandBtn = document.getElementById('testHandBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const resultArea = document.getElementById('resultArea');
+        const statsDiv = document.getElementById('stats');
+        const deckInfoDiv = document.getElementById('deckInfo');
+
+        // 덱 정보 업데이트
+        function updateDeckInfo() {
+            const info = {
+                덱크기: dnumInput.value,
+                패수: hnumInput.value,
+                패트랩: htrapInput.value,
+                메인기믹: mengInput.value,
+                돌파카드: jdInput.value,
+                호감패: badInput.value
+            };
+            
+            deckInfoDiv.innerHTML = Object.entries(info).map(([key, val]) => 
+                `<span class="deck-badge">${key}: ${val}장</span>`
+            ).join('');
+        }
+
+        // 덱 생성
+        function createDeck() {
+            return new RandomHand(
+                deckNameInput.value,
+                parseInt(dnumInput.value),
+                parseInt(hnumInput.value),
+                parseInt(htrapInput.value),
+                parseInt(mengInput.value),
+                parseInt(jdInput.value),
+                parseInt(badInput.value)
+            );
+        }
+
+        // 결과 표시
+        function displayResults(stats, results, showAll = false) {
+            const total = stats.perfect + stats.good + stats.normal + stats.bad;
+            
+            document.getElementById('perfectCount').innerHTML = `${stats.perfect}회<br><small>(${(stats.perfect/total*100).toFixed(1)}%)</small>`;
+            document.getElementById('goodCount').innerHTML = `${stats.good}회<br><small>(${(stats.good/total*100).toFixed(1)}%)</small>`;
+            document.getElementById('normalCount').innerHTML = `${stats.normal}회<br><small>(${(stats.normal/total*100).toFixed(1)}%)</small>`;
+            document.getElementById('badCount').innerHTML = `${stats.bad}회<br><small>(${(stats.bad/total*100).toFixed(1)}%)</small>`;
+            
+            document.getElementById('perfectBar').style.width = `${(stats.perfect/total*100)}%`;
+            document.getElementById('perfectBar').textContent = `${(stats.perfect/total*100).toFixed(1)}%`;
+            document.getElementById('goodBar').style.width = `${(stats.good/total*100)}%`;
+            document.getElementById('goodBar').textContent = `${(stats.good/total*100).toFixed(1)}%`;
+            document.getElementById('normalBar').style.width = `${(stats.normal/total*100)}%`;
+            document.getElementById('normalBar').textContent = `${(stats.normal/total*100).toFixed(1)}%`;
+            document.getElementById('badBar').style.width = `${(stats.bad/total*100)}%`;
+            document.getElementById('badBar').textContent = `${(stats.bad/total*100).toFixed(1)}%`;
+            
+            statsDiv.style.display = 'grid';
+            
+            // 결과 표시
+            if (showAll) {
+                resultArea.innerHTML = results.map(result => 
+                    `<div class="hand-result ${result.type}">${result.fullText}</div>`
+                ).join('');
+            } else {
+                const recentResults = results.slice(-20);
+                resultArea.innerHTML = `
+                    <div style="margin-bottom: 15px; color: #ffd700;">📊 최근 20개 결과:</div>
+                    ${recentResults.map(result => 
+                        `<div class="hand-result ${result.type}">${result.fullText}</div>`
+                    ).join('')}
+                    ${results.length > 20 ? '<div style="text-align: center; margin-top: 10px; color: #888;">...</div>' : ''}
+                `;
+            }
+        }
+
+        // 시뮬레이션 실행
+        function runSimulation() {
+            const deck = createDeck();
+            const trials = parseInt(trialsInput.value);
+            
+            resultArea.innerHTML = '<div class="loading">🔄 시뮬레이션 실행 중...</div>';
+            statsDiv.style.display = 'none';
+            
+            // 비동기로 실행 (UI 차단 방지)
+            setTimeout(() => {
+                const { perfect, good, normal, bad, results } = deck.simulate(trials);
+                displayResults({ perfect, good, normal, bad }, results, false);
+            }, 100);
+        }
+
+        // 단일 패 테스트
+        function testSingleHand() {
+            const deck = createDeck();
+            const results = [];
+            for (let i = 0; i < 10; i++) {
+                results.push(deck.evaluateHand());
+            }
+            
+            resultArea.innerHTML = `
+                <div style="margin-bottom: 15px; color: #ffd700;">🎲 10회 연속 패 테스트:</div>
+                ${results.map((result, idx) => 
+                    `<div class="hand-result ${result.type}">${idx+1}. ${result.fullText}</div>`
+                ).join('')}
+            `;
+            statsDiv.style.display = 'none';
+        }
+
+        // 초기화
+        function reset() {
+            deckNameInput.value = '내 커스텀 덱';
+            dnumInput.value = '40';
+            hnumInput.value = '5';
+            htrapInput.value = '8';
+            mengInput.value = '12';
+            jdInput.value = '15';
+            badInput.value = '5';
+            trialsInput.value = '10000';
+            updateDeckInfo();
+            resultArea.innerHTML = '<div style="text-align: center; color: #888;">시뮬레이션을 실행하세요</div>';
+            statsDiv.style.display = 'none';
+        }
+
+        // 이벤트 리스너
+        simulateBtn.addEventListener('click', runSimulation);
+        testHandBtn.addEventListener('click', testSingleHand);
+        resetBtn.addEventListener('click', reset);
+        
+        // 입력값 변경 시 덱 정보 업데이트
+        [dnumInput, hnumInput, htrapInput, mengInput, jdInput, badInput].forEach(input => {
+            input.addEventListener('input', updateDeckInfo);
+        });
+        
+        // 초기 덱 정보 표시
+        updateDeckInfo();
+    </script>
+</body>
+</html>
